@@ -36,6 +36,7 @@ pub fn builtin() -> Vec<Command> {
         test::cli(),
         tree::cli(),
         uninstall::cli(),
+        unused::cli(),
         update::cli(),
         vendor::cli(),
         verify_project::cli(),
@@ -82,6 +83,7 @@ pub fn builtin_exec(cmd: &str) -> Option<Exec> {
         "test" => test::exec,
         "tree" => tree::exec,
         "uninstall" => uninstall::exec,
+        "unused" => unused::exec,
         "update" => update::exec,
         "vendor" => vendor::exec,
         "verify-project" => verify_project::exec,
@@ -126,6 +128,7 @@ pub mod search;
 pub mod test;
 pub mod tree;
 pub mod uninstall;
+pub mod unused;
 pub mod update;
 pub mod vendor;
 pub mod verify_project;

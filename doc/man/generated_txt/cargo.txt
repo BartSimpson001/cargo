@@ -85,6 +85,9 @@ COMMANDS
        cargo-tree(1)
            Display a tree visualization of a dependency graph.
 
+       cargo-unused(1)
+           Find and optionally remove unused dependencies from Cargo.toml.
+
        cargo-update(1)
            Update dependencies as recorded in the local lock file.
 

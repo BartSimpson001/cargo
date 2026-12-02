@@ -7,11 +7,13 @@ use tracing::{instrument, trace};
 use super::BuildContext;
 use super::unit::Unit;
 use crate::compiler::build_config::CompileMode;
+use crate::util::OptVersionReq;
 use crate::util::interning::InternedString;
 use crate::workspace::Dependency;
 use crate::workspace::PackageId;
 use crate::workspace::dependency::DepKind;
 use crate::workspace::manifest::TargetKind;
+use std::path::PathBuf;
 
 /// Track and translate `unused_externs` to `unused_dependencies`
 pub struct UnusedDepState {
@@ -203,4 +205,18 @@ fn unit_desc(unit: &Unit) -> String {
         unit.target.kind().description(),
         unit.mode,
     )
+}
+
+/// Structured representation of an unused dependency detected by Cargo.
+#[derive(Debug, Clone)]
+pub struct UnusedDependency {
+    pub pkg_id: PackageId,
+    pub manifest_path: PathBuf,
+    pub dep_name: InternedString,
+    pub dep_pkg_name: InternedString,
+    pub version_req: OptVersionReq,
+    pub resolved_version: Option<semver::Version>,
+    pub kind: DepKind,
+    pub toml_path: Vec<String>,
+    pub used_in_dev: bool,
 }

@@ -852,6 +852,8 @@ impl<'gctx> DrainState<'gctx> {
             }
         }
         self.progress.clear();
+        build_runner.compilation.unused_dependencies =
+            unused_dependencies::collect_build_results(build_runner);
 
         let mut global_stats = GlobalDiagnosticStats::new();
         drop(unused_dependencies::lint_build_results(

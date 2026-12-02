@@ -88,6 +88,9 @@ _command_ may be one of:
 {{man "cargo-tree" 1}}\
 &nbsp;&nbsp;&nbsp;&nbsp;Display a tree visualization of a dependency graph.
 
+{{man "cargo-unused" 1}}\
+&nbsp;&nbsp;&nbsp;&nbsp;Find and optionally remove unused dependencies from `Cargo.toml`.
+
 {{man "cargo-update" 1}}\
 &nbsp;&nbsp;&nbsp;&nbsp;Update dependencies as recorded in the local lock file.
 

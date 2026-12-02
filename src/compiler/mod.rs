@@ -98,6 +98,7 @@ use self::output_sbom::build_sbom;
 use self::trim_paths::trim_paths_args;
 use self::trim_paths::trim_paths_args_rustdoc;
 use self::unit_graph::UnitDep;
+pub use self::unused_deps::UnusedDependency;
 
 use crate::compiler::future_incompat::FutureIncompatReport;
 use crate::compiler::locking::LockKey;

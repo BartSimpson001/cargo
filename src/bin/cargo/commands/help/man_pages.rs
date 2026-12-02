@@ -70,6 +70,8 @@ pub(super) fn extract_man(subcommand: &str, extension: &str) -> Option<&'static 
 ("tree", "txt") => Some(include_bytes!(concat!(env!("CARGO_MANIFEST_DIR"), "/doc/man/generated_txt/cargo-tree.txt"))),
 ("uninstall", "1") => Some(include_bytes!(concat!(env!("CARGO_MANIFEST_DIR"), "/etc/man/cargo-uninstall.1"))),
 ("uninstall", "txt") => Some(include_bytes!(concat!(env!("CARGO_MANIFEST_DIR"), "/doc/man/generated_txt/cargo-uninstall.txt"))),
+("unused", "1") => Some(include_bytes!(concat!(env!("CARGO_MANIFEST_DIR"), "/etc/man/cargo-unused.1"))),
+("unused", "txt") => Some(include_bytes!(concat!(env!("CARGO_MANIFEST_DIR"), "/doc/man/generated_txt/cargo-unused.txt"))),
 ("update", "1") => Some(include_bytes!(concat!(env!("CARGO_MANIFEST_DIR"), "/etc/man/cargo-update.1"))),
 ("update", "txt") => Some(include_bytes!(concat!(env!("CARGO_MANIFEST_DIR"), "/doc/man/generated_txt/cargo-update.txt"))),
 ("vendor", "1") => Some(include_bytes!(concat!(env!("CARGO_MANIFEST_DIR"), "/etc/man/cargo-vendor.1"))),

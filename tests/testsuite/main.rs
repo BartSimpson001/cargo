@@ -65,6 +65,7 @@ mod cargo_targets;
 mod cargo_test;
 mod cargo_tree;
 mod cargo_uninstall;
+mod cargo_unused;
 mod cargo_update;
 mod cargo_vendor;
 mod cargo_verify_project;

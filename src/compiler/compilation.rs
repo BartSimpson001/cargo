@@ -14,7 +14,7 @@ use crate::compiler::BuildContext;
 use crate::compiler::CompileTarget;
 use crate::compiler::RustdocFingerprint;
 use crate::compiler::apply_env_config;
-use crate::compiler::{CompileKind, Unit, UnitHash};
+use crate::compiler::{CompileKind, Unit, UnitHash, UnusedDependency};
 use crate::util::{CargoResult, GlobalContext};
 use crate::workspace::Package;
 
@@ -141,6 +141,9 @@ pub struct Compilation<'gctx> {
 
     /// The total number of lint warnings emitted by the compilation.
     pub lint_warning_count: usize,
+
+    /// Unused dependencies detected during this compilation.
+    pub unused_dependencies: Vec<UnusedDependency>,
 }
 
 impl<'gctx> Compilation<'gctx> {
@@ -210,6 +213,7 @@ impl<'gctx> Compilation<'gctx> {
             runners,
             linkers,
             lint_warning_count: 0,
+            unused_dependencies: Vec::new(),
         })
     }
 

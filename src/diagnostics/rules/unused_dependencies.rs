@@ -17,6 +17,7 @@ use crate::GlobalContext;
 use crate::compiler::BuildContext;
 use crate::compiler::BuildRunner;
 use crate::compiler::Unit;
+use crate::compiler::UnusedDependency;
 use crate::compiler::unused_deps::DependenciesState;
 use crate::compiler::unused_deps::UnusedDepState;
 use crate::diagnostics::GlobalDiagnosticStats;
@@ -162,6 +163,99 @@ pub(crate) fn lint_package(
     Ok(())
 }
 
+/// Collect `[build-dependencies]` on packages that have no `build.rs`.
+pub(crate) fn collect_unused_build_deps(pkg: &Package) -> Vec<UnusedDependency> {
+    let manifest = pkg.manifest();
+    let Some(package) = &manifest.normalized_toml().package else {
+        return Vec::new();
+    };
+    if package.build != Some(TomlPackageBuild::Auto(false)) {
+        return Vec::new();
+    }
+
+    pkg.dependencies()
+        .iter()
+        .filter(|dep| dep.kind() == DepKind::Build)
+        .map(|dep| UnusedDependency {
+            pkg_id: pkg.package_id(),
+            manifest_path: pkg.manifest_path().to_path_buf(),
+            dep_name: dep.name_in_toml(),
+            dep_pkg_name: dep.package_name(),
+            version_req: dep.version_req().clone(),
+            resolved_version: None,
+            kind: dep.kind(),
+            toml_path: dep.toml_path(),
+            used_in_dev: false,
+        })
+        .collect()
+}
+
+/// Collect post-build unused dependencies regardless of `[lints.cargo]` level.
+pub(crate) fn collect_build_results(build_runner: &BuildRunner<'_, '_>) -> Vec<UnusedDependency> {
+    let mut results = Vec::new();
+    for (pkg_id, states) in &build_runner.unused_dep_state.states {
+        if !pkg_id.source_id().is_path() {
+            continue;
+        }
+        let Some(pkg) = get_package(&build_runner.unused_dep_state, pkg_id) else {
+            continue;
+        };
+
+        for (dep_kind, state) in states.iter() {
+            for ext in state.unused_externs.iter().flatten() {
+                let mut used_in_dev = false;
+                match dep_kind {
+                    DepKind::Normal => {
+                        if let Some(dev_state) = states.get(&DepKind::Development)
+                            && dev_state
+                                .unused_externs
+                                .as_ref()
+                                .is_some_and(|ue| !ue.contains(ext))
+                        {
+                            used_in_dev = true;
+                        }
+                    }
+                    DepKind::Development => {
+                        if let Some(norm_state) = states.get(&DepKind::Normal)
+                            && norm_state.externs.contains_key(ext)
+                        {
+                            continue;
+                        }
+                    }
+                    DepKind::Build => {}
+                }
+
+                let Some(extern_state) = state.externs.get(ext) else {
+                    continue;
+                };
+                if state.seen_units.len() != state.needed_units {
+                    continue;
+                }
+                if is_transitive_dep(&extern_state.unit, &state.seen_units, build_runner.bcx) {
+                    continue;
+                }
+                let Some(manifest_deps) = &extern_state.manifest_deps else {
+                    continue;
+                };
+
+                for dependency in manifest_deps {
+                    results.push(UnusedDependency {
+                        pkg_id: *pkg_id,
+                        manifest_path: pkg.manifest_path().to_path_buf(),
+                        dep_name: dependency.name_in_toml(),
+                        dep_pkg_name: dependency.package_name(),
+                        version_req: dependency.version_req().clone(),
+                        resolved_version: Some(extern_state.unit.pkg.version().clone()),
+                        kind: dependency.kind(),
+                        toml_path: dependency.toml_path(),
+                        used_in_dev,
+                    });
+                }
+            }
+        }
+    }
+    results
+}
 #[instrument(skip_all)]
 pub fn lint_build_results(
     build_runner: &BuildRunner<'_, '_>,

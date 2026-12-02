@@ -79,6 +79,7 @@
         * [cargo pkgid](commands/cargo-pkgid.md)
         * [cargo remove](commands/cargo-remove.md)
         * [cargo tree](commands/cargo-tree.md)
+        * [cargo unused](commands/cargo-unused.md)
         * [cargo update](commands/cargo-update.md)
         * [cargo vendor](commands/cargo-vendor.md)
     * [Package Commands](commands/package-commands.md)
